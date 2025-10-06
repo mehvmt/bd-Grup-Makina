@@ -4,12 +4,12 @@
 const mobileMenuToggle = document.querySelector(".mobile-menu-toggle")
 const nav = document.querySelector(".nav")
 
-if (mobileMenuToggle) {
-  mobileMenuToggle.addEventListener("click", () => {
-    nav.classList.toggle("active")
-    mobileMenuToggle.classList.toggle("active")
-  })
-}
+// ===================================
+// Gallery State Variables (MUST be at top)
+// ===================================
+let currentGalleryImages = []
+let currentGalleryIndex = 0
+let slideDirection = "right"
 
 // ===================================
 // Smooth Scrolling for Navigation Links
@@ -23,8 +23,7 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
         behavior: "smooth",
         block: "start",
       })
-      // Close mobile menu if open
-      if (nav.classList.contains("active")) {
+      if (nav && nav.classList.contains("active")) {
         nav.classList.remove("active")
         mobileMenuToggle.classList.remove("active")
       }
@@ -33,80 +32,160 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
 })
 
 // ===================================
-// Gallery Lightbox Functionality
+// Interactive Service Cards - Toggle Expand/Collapse
 // ===================================
-const lightbox = document.getElementById("lightbox")
-const lightboxImage = document.querySelector(".lightbox-image")
-const lightboxCaption = document.querySelector(".lightbox-caption")
-const lightboxClose = document.querySelector(".lightbox-close")
-const lightboxPrev = document.querySelector(".lightbox-prev")
-const lightboxNext = document.querySelector(".lightbox-next")
-const galleryItems = document.querySelectorAll(".gallery-item")
+function toggleService(serviceId) {
+  const card = document.getElementById(serviceId)
+  if (!card) return
 
-let currentImageIndex = 0
-const images = Array.from(galleryItems).map((item) => ({
-  src: item.querySelector("img").src,
-  alt: item.querySelector("img").alt,
-  title: item.getAttribute("data-title"),
-}))
-
-// Open lightbox
-galleryItems.forEach((item, index) => {
-  item.addEventListener("click", () => {
-    currentImageIndex = index
-    openLightbox()
+  // Close all other cards
+  document.querySelectorAll(".service-card-interactive").forEach((otherCard) => {
+    if (otherCard.id !== serviceId) {
+      otherCard.classList.remove("expanded")
+    }
   })
-})
 
-function openLightbox() {
+  // Toggle current card
+  card.classList.toggle("expanded")
+}
+
+// ===================================
+// Open Service Gallery Lightbox
+// ===================================
+function openServiceGallery(serviceId, imageIndex) {
+  const card = document.getElementById(serviceId)
+  if (!card) return
+
+  const thumbnails = card.querySelectorAll(".service-thumbnails img")
+  if (thumbnails.length === 0) return
+
+  // Build images array from thumbnails
+  currentGalleryImages = []
+  thumbnails.forEach((img) => {
+    currentGalleryImages.push({
+      src: img.src,
+      alt: img.alt || "",
+    })
+  })
+
+  currentGalleryIndex = imageIndex
+
+  // Open the lightbox
+  const lightbox = document.getElementById("gallery-lightbox")
+  if (!lightbox) return
+
   lightbox.classList.add("active")
-  updateLightboxImage()
+  updateGalleryLightboxImage()
   document.body.style.overflow = "hidden"
 }
 
-function closeLightbox() {
+// ===================================
+// Close Gallery Lightbox
+// ===================================
+function closeGalleryLightbox() {
+  const lightbox = document.getElementById("gallery-lightbox")
+  if (!lightbox) return
+
   lightbox.classList.remove("active")
   document.body.style.overflow = ""
 }
 
-function updateLightboxImage() {
-  const currentImage = images[currentImageIndex]
-  lightboxImage.src = currentImage.src
-  lightboxImage.alt = currentImage.alt
-  lightboxCaption.textContent = currentImage.title
+// ===================================
+// Navigate to Previous Image
+// ===================================
+function prevGalleryImage() {
+  if (currentGalleryImages.length === 0) return
+
+  slideDirection = "left"
+  currentGalleryIndex = (currentGalleryIndex - 1 + currentGalleryImages.length) % currentGalleryImages.length
+  updateGalleryLightboxImage()
 }
 
-// Close lightbox
-lightboxClose.addEventListener("click", closeLightbox)
-lightbox.addEventListener("click", (e) => {
-  if (e.target === lightbox) {
-    closeLightbox()
+// ===================================
+// Navigate to Next Image
+// ===================================
+function nextGalleryImage() {
+  if (currentGalleryImages.length === 0) return
+
+  slideDirection = "right"
+  currentGalleryIndex = (currentGalleryIndex + 1) % currentGalleryImages.length
+  updateGalleryLightboxImage()
+}
+
+// ===================================
+// Update Lightbox Image Display
+// ===================================
+function updateGalleryLightboxImage() {
+  if (!currentGalleryImages || currentGalleryImages.length === 0) return
+
+  const lightboxImage = document.querySelector(".gallery-lightbox-image")
+  const lightboxCounter = document.querySelector(".gallery-lightbox-counter")
+
+  if (!lightboxImage) return
+
+  const currentImage = currentGalleryImages[currentGalleryIndex]
+
+  // Remove and re-add animation class
+  lightboxImage.classList.remove("slide-left")
+  if (slideDirection === "left") {
+    lightboxImage.classList.add("slide-left")
+  }
+
+  // Update image
+  lightboxImage.src = currentImage.src
+  lightboxImage.alt = currentImage.alt
+
+  // Update counter
+  if (lightboxCounter) {
+    lightboxCounter.textContent = `${currentGalleryIndex + 1} / ${currentGalleryImages.length}`
+  }
+
+  // Trigger reflow for animation
+  void lightboxImage.offsetWidth
+}
+
+// ===================================
+// Keyboard Navigation for Lightbox
+// ===================================
+document.addEventListener("keydown", (e) => {
+  const lightbox = document.getElementById("gallery-lightbox")
+  if (!lightbox || !lightbox.classList.contains("active")) return
+
+  if (e.key === "Escape") {
+    closeGalleryLightbox()
+  } else if (e.key === "ArrowLeft") {
+    prevGalleryImage()
+  } else if (e.key === "ArrowRight") {
+    nextGalleryImage()
   }
 })
 
-// Navigate lightbox
-lightboxPrev.addEventListener("click", () => {
-  currentImageIndex = (currentImageIndex - 1 + images.length) % images.length
-  updateLightboxImage()
+// ===================================
+// Touch/Swipe Support for Mobile
+// ===================================
+let touchStartX = 0
+let touchEndX = 0
+
+document.addEventListener("touchstart", (e) => {
+  const lightbox = document.getElementById("gallery-lightbox")
+  if (!lightbox || !lightbox.classList.contains("active")) return
+  touchStartX = e.changedTouches[0].screenX
 })
 
-lightboxNext.addEventListener("click", () => {
-  currentImageIndex = (currentImageIndex + 1) % images.length
-  updateLightboxImage()
-})
+document.addEventListener("touchend", (e) => {
+  const lightbox = document.getElementById("gallery-lightbox")
+  if (!lightbox || !lightbox.classList.contains("active")) return
 
-// Keyboard navigation
-document.addEventListener("keydown", (e) => {
-  if (!lightbox.classList.contains("active")) return
+  touchEndX = e.changedTouches[0].screenX
+  const swipeThreshold = 50
+  const diff = touchStartX - touchEndX
 
-  if (e.key === "Escape") {
-    closeLightbox()
-  } else if (e.key === "ArrowLeft") {
-    currentImageIndex = (currentImageIndex - 1 + images.length) % images.length
-    updateLightboxImage()
-  } else if (e.key === "ArrowRight") {
-    currentImageIndex = (currentImageIndex + 1) % images.length
-    updateLightboxImage()
+  if (Math.abs(diff) > swipeThreshold) {
+    if (diff > 0) {
+      nextGalleryImage()
+    } else {
+      prevGalleryImage()
+    }
   }
 })
 
@@ -119,17 +198,11 @@ if (contactForm) {
   contactForm.addEventListener("submit", (e) => {
     e.preventDefault()
 
-    // Get form data
     const formData = new FormData(contactForm)
     const data = Object.fromEntries(formData)
 
-    // Here you would typically send the data to a server
     console.log("Form submitted:", data)
-
-    // Show success message (you can customize this)
     alert("Mesajınız başarıyla gönderildi! En kısa sürede size dönüş yapacağız.")
-
-    // Reset form
     contactForm.reset()
   })
 }
@@ -151,7 +224,6 @@ const observer = new IntersectionObserver((entries) => {
   })
 }, observerOptions)
 
-// Observe sections for scroll animations
 document.querySelectorAll("section").forEach((section) => {
   section.style.opacity = "0"
   section.style.transform = "translateY(20px)"
