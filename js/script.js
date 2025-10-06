@@ -1,35 +1,9 @@
 // ===================================
-// Mobile Menu Toggle
-// ===================================
-const mobileMenuToggle = document.querySelector(".mobile-menu-toggle")
-const nav = document.querySelector(".nav")
-
-// ===================================
 // Gallery State Variables (MUST be at top)
 // ===================================
 let currentGalleryImages = []
 let currentGalleryIndex = 0
 let slideDirection = "right"
-
-// ===================================
-// Smooth Scrolling for Navigation Links
-// ===================================
-document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-  anchor.addEventListener("click", function (e) {
-    e.preventDefault()
-    const target = document.querySelector(this.getAttribute("href"))
-    if (target) {
-      target.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      })
-      if (nav && nav.classList.contains("active")) {
-        nav.classList.remove("active")
-        mobileMenuToggle.classList.remove("active")
-      }
-    }
-  })
-})
 
 // ===================================
 // Interactive Service Cards - Toggle Expand/Collapse
@@ -145,88 +119,125 @@ function updateGalleryLightboxImage() {
 }
 
 // ===================================
-// Keyboard Navigation for Lightbox
 // ===================================
-document.addEventListener("keydown", (e) => {
-  const lightbox = document.getElementById("gallery-lightbox")
-  if (!lightbox || !lightbox.classList.contains("active")) return
+document.addEventListener("DOMContentLoaded", () => {
+  // ===================================
+  // Mobile Menu Toggle
+  // ===================================
+  const mobileMenuToggle = document.querySelector(".mobile-menu-toggle")
+  const nav = document.querySelector(".nav")
 
-  if (e.key === "Escape") {
-    closeGalleryLightbox()
-  } else if (e.key === "ArrowLeft") {
-    prevGalleryImage()
-  } else if (e.key === "ArrowRight") {
-    nextGalleryImage()
+  if (mobileMenuToggle && nav) {
+    mobileMenuToggle.addEventListener("click", () => {
+      nav.classList.toggle("active")
+      mobileMenuToggle.classList.toggle("active")
+    })
   }
-})
 
-// ===================================
-// Touch/Swipe Support for Mobile
-// ===================================
-let touchStartX = 0
-let touchEndX = 0
+  // ===================================
+  // Smooth Scrolling for Navigation Links
+  // ===================================
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener("click", function (e) {
+      e.preventDefault()
+      const target = document.querySelector(this.getAttribute("href"))
+      if (target) {
+        target.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        })
+        if (nav && nav.classList.contains("active")) {
+          nav.classList.remove("active")
+          mobileMenuToggle.classList.remove("active")
+        }
+      }
+    })
+  })
 
-document.addEventListener("touchstart", (e) => {
-  const lightbox = document.getElementById("gallery-lightbox")
-  if (!lightbox || !lightbox.classList.contains("active")) return
-  touchStartX = e.changedTouches[0].screenX
-})
+  // ===================================
+  // Keyboard Navigation for Lightbox
+  // ===================================
+  document.addEventListener("keydown", (e) => {
+    const lightbox = document.getElementById("gallery-lightbox")
+    if (!lightbox || !lightbox.classList.contains("active")) return
 
-document.addEventListener("touchend", (e) => {
-  const lightbox = document.getElementById("gallery-lightbox")
-  if (!lightbox || !lightbox.classList.contains("active")) return
-
-  touchEndX = e.changedTouches[0].screenX
-  const swipeThreshold = 50
-  const diff = touchStartX - touchEndX
-
-  if (Math.abs(diff) > swipeThreshold) {
-    if (diff > 0) {
-      nextGalleryImage()
-    } else {
+    if (e.key === "Escape") {
+      closeGalleryLightbox()
+    } else if (e.key === "ArrowLeft") {
       prevGalleryImage()
+    } else if (e.key === "ArrowRight") {
+      nextGalleryImage()
     }
+  })
+
+  // ===================================
+  // Touch/Swipe Support for Mobile
+  // ===================================
+  let touchStartX = 0
+  let touchEndX = 0
+
+  document.addEventListener("touchstart", (e) => {
+    const lightbox = document.getElementById("gallery-lightbox")
+    if (!lightbox || !lightbox.classList.contains("active")) return
+    touchStartX = e.changedTouches[0].screenX
+  })
+
+  document.addEventListener("touchend", (e) => {
+    const lightbox = document.getElementById("gallery-lightbox")
+    if (!lightbox || !lightbox.classList.contains("active")) return
+
+    touchEndX = e.changedTouches[0].screenX
+    const swipeThreshold = 50
+    const diff = touchStartX - touchEndX
+
+    if (Math.abs(diff) > swipeThreshold) {
+      if (diff > 0) {
+        nextGalleryImage()
+      } else {
+        prevGalleryImage()
+      }
+    }
+  })
+
+  // ===================================
+  // Contact Form Handling
+  // ===================================
+  const contactForm = document.querySelector(".contact-form")
+
+  if (contactForm) {
+    contactForm.addEventListener("submit", (e) => {
+      e.preventDefault()
+
+      const formData = new FormData(contactForm)
+      const data = Object.fromEntries(formData)
+
+      console.log("Form submitted:", data)
+      alert("Mesajınız başarıyla gönderildi! En kısa sürede size dönüş yapacağız.")
+      contactForm.reset()
+    })
   }
-})
 
-// ===================================
-// Contact Form Handling
-// ===================================
-const contactForm = document.querySelector(".contact-form")
+  // ===================================
+  // Scroll Animation Observer
+  // ===================================
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: "0px 0px -50px 0px",
+  }
 
-if (contactForm) {
-  contactForm.addEventListener("submit", (e) => {
-    e.preventDefault()
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = "1"
+        entry.target.style.transform = "translateY(0)"
+      }
+    })
+  }, observerOptions)
 
-    const formData = new FormData(contactForm)
-    const data = Object.fromEntries(formData)
-
-    console.log("Form submitted:", data)
-    alert("Mesajınız başarıyla gönderildi! En kısa sürede size dönüş yapacağız.")
-    contactForm.reset()
+  document.querySelectorAll("section").forEach((section) => {
+    section.style.opacity = "0"
+    section.style.transform = "translateY(20px)"
+    section.style.transition = "opacity 0.6s ease-out, transform 0.6s ease-out"
+    observer.observe(section)
   })
-}
-
-// ===================================
-// Scroll Animation Observer
-// ===================================
-const observerOptions = {
-  threshold: 0.1,
-  rootMargin: "0px 0px -50px 0px",
-}
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.style.opacity = "1"
-      entry.target.style.transform = "translateY(0)"
-    }
-  })
-}, observerOptions)
-
-document.querySelectorAll("section").forEach((section) => {
-  section.style.opacity = "0"
-  section.style.transform = "translateY(20px)"
-  section.style.transition = "opacity 0.6s ease-out, transform 0.6s ease-out"
-  observer.observe(section)
 })
