@@ -17,15 +17,15 @@ A professional, modern corporate website for BD Grup Makina built with HTML5, CS
 ```bash
  /project-root
   /assets
-  /gallery          # Gallery images (gallery-01.jpg to gallery-24.jpg)
+  /gallery             # Gallery images (gallery-01.jpg to gallery-24.jpg)
      logo.svg          # Company logo
      favicon.ico       # Website favicon
   /css
      style.css         # Main stylesheet with CSS variables
   /js
      script.js         # JavaScript for lightbox and interactions
-  index.html          # Main HTML file
-  README.md           # This file
+  index.html           # Main HTML file
+  README.md            # This file
 ```
 
 ## Customization Guide
@@ -34,7 +34,8 @@ A professional, modern corporate website for BD Grup Makina built with HTML5, CS
 
 All colors are defined as CSS variables in `css/style.css`. Edit these values in the `:root` section:
 
-\`\`\`css
+```
+css
 :root {
   --color-primary: #0A3D91;        /* Main brand color (dark blue) */
   --color-primary-dark: #08306F;   /* Darker shade for hovers */
@@ -44,7 +45,7 @@ All colors are defined as CSS variables in `css/style.css`. Edit these values in
   --color-text: #1F2937;           /* Main text color */
   --color-text-light: #6B7280;     /* Lighter text for subtitles */
 }
-\`\`\`
+```
 
 ### Changing Text Content
 
