@@ -17,12 +17,12 @@ A professional, modern corporate website for BD Grup Makina built with HTML5, CS
 - **/project-root**
 -   **/assets**
 -    **/gallery**          # Gallery images (gallery-01.jpg to gallery-24.jpg)
--    **logo.svg**          # Company logo
--    **favicon.ico**       # Website favicon
+ -    **logo.svg**          # Company logo
+ -    **favicon.ico**       # Website favicon
 -  **/css**
--    **style.css**         # Main stylesheet with CSS variables
+ -    **style.css**         # Main stylesheet with CSS variables
 -  **/js**
--    **script.js**         # JavaScript for lightbox and interactions
+ -    **script.js**         # JavaScript for lightbox and interactions
 -  **index.html**          # Main HTML file
 -  **README.md**           # This file
 
