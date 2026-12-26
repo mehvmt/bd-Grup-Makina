@@ -14,7 +14,7 @@ A professional, modern corporate website for BD Grup Makina built with HTML5, CS
 
 ## Folder Structure
 
-\`\`\`
+\\\
 /project-root
   /assets
     /gallery          # Gallery images (gallery-01.jpg to gallery-24.jpg)
@@ -26,7 +26,7 @@ A professional, modern corporate website for BD Grup Makina built with HTML5, CS
     script.js         # JavaScript for lightbox and interactions
   index.html          # Main HTML file
   README.md           # This file
-\`\`\`
+\\\
 
 ## Customization Guide
 
